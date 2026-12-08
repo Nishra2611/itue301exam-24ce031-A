@@ -1,0 +1,5 @@
+Chromium via Playwright/CDP, Network.emulateNetworkConditions: 500 kbps down/up, 400 ms latency (DevTools "Slow 3G" style)
+time(s)  file                          size(kB, transferred)  phase
+   1.0   index-pSgBJqQU.css                3.29              open / (login page)
+   1.9   index-B58OM2sO.js                58.78              open / (login page)
+   3.0   AgentPanel-DGW0fCd2.js            1.67              after agent login -> /agent

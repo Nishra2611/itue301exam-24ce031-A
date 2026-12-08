@@ -1,0 +1,265 @@
+newman
+
+SwiftParcel API
+
+❏ 1. Auth
+↳ Register customer (success)
+  POST http://localhost:5000/api/v1/auth/register [201 Created, 485B, 142ms]
+  ✓  Status is 201
+  ✓  role is customer
+  ✓  no password / hash in response
+
+↳ Register - role escalation ignored
+  POST http://localhost:5000/api/v1/auth/register [201 Created, 459B, 79ms]
+  ✓  Status is 201
+  ✓  client-sent role ignored -> customer
+
+↳ Register - duplicate email (409)
+  POST http://localhost:5000/api/v1/auth/register [409 Conflict, 352B, 74ms]
+  ✓  Status is 409
+  ✓  friendly message
+
+↳ Register - validation errors (400)
+  POST http://localhost:5000/api/v1/auth/register [400 Bad Request, 415B, 88ms]
+  ✓  Status is 400
+  ✓  errors list returned
+
+↳ Register - password too short (400)
+  POST http://localhost:5000/api/v1/auth/register [400 Bad Request, 366B, 9ms]
+  ✓  Status is 400
+
+↳ Login customer (success)
+  POST http://localhost:5000/api/v1/auth/login [200 OK, 693B, 92ms]
+  ✓  Status is 200
+  ✓  JWT returned
+  ✓  no password / hash in response
+
+↳ Login - wrong password (401)
+  POST http://localhost:5000/api/v1/auth/login [401 Unauthorized, 354B, 83ms]
+  ✓  Status is 401
+
+↳ Login - missing fields (400)
+  POST http://localhost:5000/api/v1/auth/login [400 Bad Request, 359B, 4ms]
+  ✓  Status is 400
+
+↳ Login agent (seeded account)
+  POST http://localhost:5000/api/v1/auth/login [200 OK, 681B, 91ms]
+  ✓  Status is 200
+  ✓  role is agent
+
+❏ 2. Hubs and caching
+↳ List hubs (public) - first call
+  GET http://localhost:5000/api/v1/hubs [200 OK, 1.16kB, 11ms]
+  ✓  Status is 200
+  ✓  X-Cache header present
+  ✓  at least 3 hubs, one closed
+
+↳ List hubs - second call is a cache HIT
+  GET http://localhost:5000/api/v1/hubs [200 OK, 1.16kB, 4ms]
+  ✓  Status is 200
+  ✓  X-Cache: HIT
+
+↳ Toggle hub - no token (401)
+  PATCH http://localhost:5000/api/v1/hubs/6b17bec93e468b34d7022d6a [401 Unauthorized, 374B, 3ms]
+  ✓  Status is 401
+
+↳ Toggle hub - customer (403)
+  PATCH http://localhost:5000/api/v1/hubs/6b17bec93e468b34d7022d6a [403 Forbidden, 375B, 5ms]
+  ✓  Status is 403
+
+↳ Toggle hub - invalid id (400)
+  PATCH http://localhost:5000/api/v1/hubs/not-an-id [400 Bad Request, 350B, 5ms]
+  ✓  Status is 400
+
+↳ Toggle hub - unknown id (404)
+  PATCH http://localhost:5000/api/v1/hubs/64b7f0f0f0f0f0f0f0f0f0f0 [404 Not Found, 339B, 10ms]
+  ✓  Status is 404
+
+↳ Toggle hub - agent closes hub (200)
+  PATCH http://localhost:5000/api/v1/hubs/6b17bec93e468b34d7022d6a [200 OK, 561B, 13ms]
+  ✓  Status is 200
+  ✓  now closed
+
+↳ List hubs - MISS after invalidation, shows update
+  GET http://localhost:5000/api/v1/hubs [200 OK, 1.16kB, 6ms]
+  ✓  Status is 200
+  ✓  X-Cache: MISS
+  ✓  updated hub visible
+
+↳ Toggle hub - agent reopens hub (200)
+  PATCH http://localhost:5000/api/v1/hubs/6b17bec93e468b34d7022d6a [200 OK, 556B, 14ms]
+  ✓  Status is 200
+  ✓  operational again
+
+❏ 3. Parcels
+↳ Book parcel - 2 kg express (client charge ignored)
+  POST http://localhost:5000/api/v1/parcels [201 Created, 675B, 15ms]
+  ✓  Status is 201
+  ✓  charge = 135 computed by server
+  ✓  trackingId format
+  ✓  starts as booked
+
+↳ Book parcel - 1.5 kg standard
+  POST http://localhost:5000/api/v1/parcels [201 Created, 679B, 14ms]
+  ✓  Status is 201
+  ✓  charge = 80
+
+↳ Book parcel - empty destination (400)
+  POST http://localhost:5000/api/v1/parcels [400 Bad Request, 427B, 4ms]
+  ✓  Status is 400
+
+↳ Book parcel - weight not a number (400)
+  POST http://localhost:5000/api/v1/parcels [400 Bad Request, 392B, 4ms]
+  ✓  Status is 400
+
+↳ Book parcel - bad serviceType (400)
+  POST http://localhost:5000/api/v1/parcels [400 Bad Request, 421B, 4ms]
+  ✓  Status is 400
+
+↳ Book parcel - weight over 30 kg (400, schema max)
+  POST http://localhost:5000/api/v1/parcels [400 Bad Request, 385B, 12ms]
+  ✓  Status is 400
+
+↳ Book parcel - non-operational hub (400)
+  POST http://localhost:5000/api/v1/parcels [400 Bad Request, 357B, 11ms]
+  ✓  Status is 400
+  ✓  mentions not operational
+
+↳ Book parcel - hub does not exist (400)
+  POST http://localhost:5000/api/v1/parcels [400 Bad Request, 353B, 20ms]
+  ✓  Status is 400
+
+↳ Book parcel - no token (401)
+  POST http://localhost:5000/api/v1/parcels [401 Unauthorized, 374B, 2ms]
+  ✓  Status is 401
+
+↳ Book parcel - agent not allowed (403)
+  POST http://localhost:5000/api/v1/parcels [403 Forbidden, 375B, 3ms]
+  ✓  Status is 403
+
+↳ My parcels (newest first, hub populated)
+  GET http://localhost:5000/api/v1/parcels/my [200 OK, 1.1kB, 17ms]
+  ✓  Status is 200
+  ✓  2 parcels
+  ✓  newest first
+  ✓  origin hub populated with name+city
+
+↳ My parcels - no token (401)
+  GET http://localhost:5000/api/v1/parcels/my [401 Unauthorized, 374B, 3ms]
+  ✓  Status is 401
+
+↳ My parcels - invalid token (401)
+  GET http://localhost:5000/api/v1/parcels/my [401 Unauthorized, 342B, 3ms]
+  ✓  Status is 401
+
+↳ My parcels - agent (403)
+  GET http://localhost:5000/api/v1/parcels/my [403 Forbidden, 375B, 4ms]
+  ✓  Status is 403
+
+↳ Cancel parcel - non-owner (403)
+  PATCH http://localhost:5000/api/v1/parcels/6b17becd67996f89925ae617/cancel [403 Forbidden, 362B, 6ms]
+  ✓  Status is 403
+
+↳ Cancel parcel - owner (200)
+  PATCH http://localhost:5000/api/v1/parcels/6b17becd67996f89925ae617/cancel [200 OK, 734B, 16ms]
+  ✓  Status is 200
+  ✓  cancelled
+
+↳ Cancel parcel - already cancelled (400)
+  PATCH http://localhost:5000/api/v1/parcels/6b17becd67996f89925ae617/cancel [400 Bad Request, 368B, 6ms]
+  ✓  Status is 400
+
+↳ Cancel parcel - invalid id (400)
+  PATCH http://localhost:5000/api/v1/parcels/xyz/cancel [400 Bad Request, 344B, 3ms]
+  ✓  Status is 400
+
+↳ Cancel parcel - unknown id (404)
+  PATCH http://localhost:5000/api/v1/parcels/64b7f0f0f0f0f0f0f0f0f0f0/cancel [404 Not Found, 342B, 8ms]
+  ✓  Status is 404
+
+↳ Status - customer not allowed (403)
+  PATCH http://localhost:5000/api/v1/parcels/6b17becd67996f89925ae613/status [403 Forbidden, 375B, 7ms]
+  ✓  Status is 403
+
+↳ Status - skip ahead booked -> delivered (400)
+  PATCH http://localhost:5000/api/v1/parcels/6b17becd67996f89925ae613/status [400 Bad Request, 402B, 7ms]
+  ✓  Status is 400
+
+↳ Status - backward/same move (400)
+  PATCH http://localhost:5000/api/v1/parcels/6b17becd67996f89925ae613/status [400 Bad Request, 399B, 6ms]
+  ✓  Status is 400
+
+↳ Status - advance to in-transit (200)
+  PATCH http://localhost:5000/api/v1/parcels/6b17becd67996f89925ae613/status [200 OK, 743B, 13ms]
+  ✓  Status is 200
+  ✓  status is in-transit
+
+↳ Status - advance to out-for-delivery (200)
+  PATCH http://localhost:5000/api/v1/parcels/6b17becd67996f89925ae613/status [200 OK, 755B, 18ms]
+  ✓  Status is 200
+  ✓  status is out-for-delivery
+
+↳ Status - advance to delivered (200)
+  PATCH http://localhost:5000/api/v1/parcels/6b17becd67996f89925ae613/status [200 OK, 741B, 13ms]
+  ✓  Status is 200
+  ✓  status is delivered
+
+↳ Status - delivered is terminal (400)
+  PATCH http://localhost:5000/api/v1/parcels/6b17becd67996f89925ae613/status [400 Bad Request, 355B, 11ms]
+  ✓  Status is 400
+
+↳ Status - cancelled parcel cannot move (400)
+  PATCH http://localhost:5000/api/v1/parcels/6b17becd67996f89925ae617/status [400 Bad Request, 360B, 6ms]
+  ✓  Status is 400
+
+↳ Cancel parcel - delivered (400)
+  PATCH http://localhost:5000/api/v1/parcels/6b17becd67996f89925ae613/cancel [400 Bad Request, 368B, 6ms]
+  ✓  Status is 400
+
+↳ All parcels (agent)
+  GET http://localhost:5000/api/v1/parcels [200 OK, 1.24kB, 13ms]
+  ✓  Status is 200
+  ✓  includes customer info
+
+↳ All parcels - customer (403)
+  GET http://localhost:5000/api/v1/parcels [403 Forbidden, 375B, 3ms]
+  ✓  Status is 403
+
+↳ Track parcel by trackingId (public)
+  GET http://localhost:5000/api/v1/parcels/track/SP17967182856115984 [200 OK, 592B, 9ms]
+  ✓  Status is 200
+  ✓  delivered, no customer data
+
+↳ Track parcel - unknown (404)
+  GET http://localhost:5000/api/v1/parcels/track/SP000 [404 Not Found, 363B, 8ms]
+  ✓  Status is 404
+
+❏ 4. Platform errors
+↳ Unknown route (404, structured JSON)
+  GET http://localhost:5000/api/v1/does-not-exist [404 Not Found, 369B, 3ms]
+  ✓  Status is 404
+  ✓  {success:false,message}
+
+↳ Malformed JSON body (400)
+  POST http://localhost:5000/api/v1/auth/login [400 Bad Request, 347B, 8ms]
+  ✓  Status is 400
+
+┌─────────────────────────┬───────────────────┬──────────────────┐
+│                         │          executed │           failed │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│              iterations │                 1 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│                requests │                52 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│            test-scripts │                52 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│      prerequest-scripts │                 3 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│              assertions │                82 │                0 │
+├─────────────────────────┴───────────────────┴──────────────────┤
+│ total run duration: 2s                                         │
+├────────────────────────────────────────────────────────────────┤
+│ total data received: 11.35kB (approx)                          │
+├────────────────────────────────────────────────────────────────┤
+│ average response time: 19ms [min: 2ms, max: 142ms, s.d.: 30ms] │
+└────────────────────────────────────────────────────────────────┘

@@ -1,0 +1,60 @@
+# Dependencies
+node_modules/
+jspm_packages/
+
+# Environment variables & secrets (keep .env.example templates tracked)
+.env
+.env.*
+!.env.example
+!**/.env.example
+
+# Build outputs
+dist/
+dist-ssr/
+build/
+*.local
+
+# Logs & runtime
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+.npm/
+.eslintcache
+.cache/
+
+# Test & Playwright outputs
+coverage/
+test-results/
+playwright-report/
+playwright/.cache/
+blob-report/
+
+# IDE & Editor files
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Temporary & archive files
+*.tmp
+*.temp
+*.bak
+*.zip

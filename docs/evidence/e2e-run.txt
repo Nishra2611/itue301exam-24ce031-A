@@ -1,0 +1,43 @@
+PASS  logged-out /book redirects to /
+PASS  logged-out /my-parcels redirects to /
+PASS  logged-out /agent redirects to /
+PASS  no AgentPanel chunk fetched while logged out
+PASS  register new customer via UI -> lands on /book
+PASS  NavBar shows customer links, not Agent panel
+PASS  estimate shows placeholder ₹___ when weight empty
+PASS  live estimate: 2 kg standard = ₹90
+PASS  live estimate: 2 kg express = ₹135 (matches spec example)
+PASS  estimate updates while typing: 0.3 kg express = ₹84; 10 kg express = ₹375
+PASS  out-of-range weight (31) clears estimate and shows error
+PASS  closed hub (Rajkot) is disabled in the dropdown
+PASS  client-side validation blocks empty submit
+PASS  book 2 kg express -> server tracking ID displayed
+PASS  book two more parcels
+PASS  loading indicator shows while request in flight, then cards render
+PASS  ParcelCard shows id, city, weight, service, charge, status
+PASS  EXPRESS tag only on the express parcel
+PASS  status pill colour comes from the colour map (booked = blue bg)
+PASS  newest parcel first (Nashik)
+PASS  status filter works client-side with NO new API call
+PASS  cancel: dialog -> PATCH -> card updates in place, no refetch
+PASS  cancelled filter shows exactly 1
+PASS  customer opening /agent is redirected to /my-parcels (no chunk downloaded)
+PASS  API failure shows "Unable to load your parcels. Please try again."
+PASS  401 from server -> logout() and redirect to /
+PASS  public tracking by ID shows status without login
+PASS  tracking unknown ID shows friendly error
+PASS  wrong password shows server error message
+PASS  duplicate registration shows 409 message
+PASS  Slow 3G: login page loads main bundle but NOT the AgentPanel chunk
+PASS  Slow 3G: Suspense fallback "Loading agent tools…" shown, then panel renders
+PASS  AgentPanel chunk was downloaded only after opening /agent
+PASS  agent lands on /agent; NavBar shows Agent panel only
+PASS  agent sees the customer parcels and advances status in the UI
+PASS  agent toggles hub: X-Cache is MISS after invalidation, updated hub returned, then HIT
+PASS  agent visiting /book is redirected to /agent
+PASS  agent logout returns to login
+PASS  customer re-login sees status set by agent (persisted in DB)
+PASS  mobile: no horizontal overflow on My parcels
+PASS  no unexpected console errors
+
+41 passed, 0 failed

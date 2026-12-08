@@ -1,0 +1,60 @@
+PASS  register -> 201, client-sent role "agent" ignored
+PASS  register response has no password field
+PASS  duplicate email -> 409 with friendly message
+      sample 409 body: {"success":false,"message":"Email is already registered"}
+PASS  invalid name/email -> 400 ValidationError list
+      sample 400 body: {"success":false,"message":"Validation failed","errors":["Name must be at least 2 characters","Email is not valid"]}
+PASS  wrong password -> 401
+PASS  login -> 200 + JWT, no hash leaked
+PASS  JWT has id, role, 1h expiry
+PASS  seeded agent login
+PASS  no token -> 401
+PASS  bad token -> 401
+PASS  agent on customer route -> 403
+PASS  unknown route -> structured 404
+PASS  GET /hubs lists >=3 hubs
+PASS  seed has a non-operational hub
+PASS  customer cannot toggle hub -> 403
+PASS  X-Cache MISS then HIT observed 3x each
+      MISS ms: 4.41,7.04,4.47  avg 5.31
+      HIT  ms: 2.34,2.14,2.03  avg 2.17
+PASS  PATCH hub -> next GET is MISS with updated hub
+PASS  invalid ObjectId -> 400 (CastError)
+      sample CastError body: {"success":false,"message":"Invalid _id: not-an-id"}
+PASS  unknown hub -> 404
+PASS  validateParcel: empty destination -> 400
+PASS  validateParcel: weight as string -> 400
+PASS  validateParcel: bad serviceType -> 400
+PASS  weight > 30 -> 400 (schema max)
+PASS  weight < 0.1 -> 400 (schema min)
+PASS  non-operational hub -> 400
+PASS  missing hub -> 400
+PASS  agent cannot book -> 403
+PASS  2 kg express = Rs.135, client charge ignored
+PASS  201 returned in 11 ms (not blocked by 2 s notification)
+PASS  trackingId format SP+timestamp+4 digits
+PASS  1.5 kg standard = Rs.80
+PASS  0.3 kg express = (50+6)*1.5 = Rs.84
+PASS  GET /parcels/my returns own 3 parcels
+PASS  sorted newest first
+PASS  originHubId populated with name+city only
+PASS  non-owner cancel -> 403
+PASS  owner cancel booked parcel -> 200
+PASS  cancel again -> 400
+PASS  cancel invalid id -> 400
+PASS  cancel unknown -> 404
+PASS  customer cannot update status -> 403
+PASS  skipping booked -> delivered -> 400
+PASS  backward/same move -> 400
+PASS  advance -> in-transit
+PASS  advance -> out-for-delivery
+PASS  advance -> delivered
+PASS  delivered is terminal -> 400
+PASS  cancelled parcel cannot advance -> 400
+PASS  delivered parcel cannot be cancelled -> 400
+PASS  agent lists all parcels with customer info
+PASS  customer cannot list all -> 403
+PASS  public tracking works, no customer data
+PASS  tracking unknown -> 404
+
+53 passed, 0 failed

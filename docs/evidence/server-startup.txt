@@ -1,0 +1,3 @@
+[SEED] 4 hubs inserted (Rajkot is non-operational)
+[SEED] agent: agent@swiftparcel.test
+[SEED] customer: customer@swiftparcel.test
